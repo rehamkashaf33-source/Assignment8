@@ -1,0 +1,134 @@
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1
+        }
+      }
+    }
+  }
+})
+
+
+db.authors.insertOne({
+  name: "George Orwell"
+})
+
+
+db.createCollection("logs", {
+  capped: true,
+  size: 1048576
+})
+
+db.books.createIndex({ title: 1 })
+
+
+db.books.insertOne({
+  title: "Future",
+  author: "Someone",
+  year: 2001,
+  genres: ["Science Fiction"]
+})
+
+
+db.books.insertMany([
+  {
+    title: "Brave New World",
+    author: "Huxley",
+    year: 1932,
+    genres: ["Science Fiction"]
+  },
+  {
+    title: "Book2",
+    author: "Author2",
+    year: 1995,
+    genres: ["Drama"]
+  },
+  {
+    title: "Book3",
+    author: "Author3",
+    year: 2010,
+    genres: ["Horror"]
+  }
+])
+
+
+db.logs.insertOne({
+  message: "Future",
+  date: new Date()
+})
+
+
+db.books.updateOne(
+  { title: "Future" },
+  { $set: { year: 2022 } }
+)
+
+
+db.books.find({ title: "Brave New World" })
+
+db.books.find({
+  year: { $gte: 1990, $lte: 2010 }
+})
+
+
+db.books.find({
+  genres: "Science Fiction"
+})
+
+db.books.find()
+  .sort({ year: -1 })
+  .skip(2)
+  .limit(3)
+
+
+db.books.find({
+  year: { $type: "int" }
+})
+
+db.books.find({
+  genres: { $nin: ["Horror", "Science Fiction"] }
+})
+
+
+db.books.deleteMany({
+  year: { $lt: 2000 }
+})
+
+
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $sort: { year: -1 } }
+])
+
+
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  {
+    $project: {
+      title: 1,
+      author: 1,
+      year: 1
+    }
+  }
+])
+
+
+db.books.aggregate([
+  { $unwind: "$genres" }
+])
+
+db.books.aggregate([
+  {
+    $lookup: {
+      from: "logs",
+      localField: "title",
+      foreignField: "message",
+      as: "logsData"
+    }
+  }
+])
